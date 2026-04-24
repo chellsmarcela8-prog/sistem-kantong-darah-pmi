@@ -136,5 +136,6 @@
             }, { passive: true });
         });
     </script>
+    @yield('scripts')
 </body>
 </html>

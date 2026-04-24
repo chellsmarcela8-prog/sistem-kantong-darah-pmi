@@ -5,319 +5,233 @@
 
 @section('content')
 <div class="space-y-6">
+
     <!-- Filter Tabs -->
     <div class="border-b border-gray-200">
-        <nav class="flex space-x-8" aria-label="Tabs">
-            <button onclick="filterRequests('all')" class="tab-filter py-4 px-1 border-b-2 font-medium text-sm {{ request('status') == null ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
-                <span>Semua</span>
-                <span class="ml-2 bg-gray-100 text-gray-900 py-0.5 px-2 rounded-full text-xs">{{ $requests->count() }}</span>
+        <nav class="flex space-x-8 overflow-x-auto">
+            <button onclick="filterRequests('all')" class="py-4 px-1 border-b-2 text-sm font-medium {{ request('status') == null ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500' }}">
+                Semua
+                <span class="ml-2 bg-gray-100 px-2 py-0.5 rounded-full text-xs">{{ $requests->count() }}</span>
             </button>
-            <button onclick="filterRequests('pending')" class="tab-filter py-4 px-1 border-b-2 font-medium text-sm {{ request('status') == 'pending' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
-                <span>Menunggu</span>
-                <span class="ml-2 bg-yellow-100 text-yellow-800 py-0.5 px-2 rounded-full text-xs">{{ $requests->where('status', 'pending')->count() }}</span>
+
+            <button onclick="filterRequests('pending')" class="py-4 px-1 border-b-2 text-sm font-medium {{ request('status') == 'pending' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500' }}">
+                Menunggu
+                <span class="ml-2 bg-yellow-100 text-yellow-800 px-2 py-0.5 rounded-full text-xs">{{ $requests->where('status','pending')->count() }}</span>
             </button>
-            <button onclick="filterRequests('approved')" class="tab-filter py-4 px-1 border-b-2 font-medium text-sm {{ request('status') == 'approved' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
-                <span>Disetujui</span>
-                <span class="ml-2 bg-green-100 text-green-800 py-0.5 px-2 rounded-full text-xs">{{ $requests->where('status', 'approved')->count() }}</span>
+
+            <button onclick="filterRequests('approved')" class="py-4 px-1 border-b-2 text-sm font-medium {{ request('status') == 'approved' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500' }}">
+                Disetujui
+                <span class="ml-2 bg-green-100 text-green-800 px-2 py-0.5 rounded-full text-xs">{{ $requests->where('status','approved')->count() }}</span>
             </button>
-            <button onclick="filterRequests('processed')" class="tab-filter py-4 px-1 border-b-2 font-medium text-sm {{ request('status') == 'processed' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
-                <span>Diproses</span>
-                <span class="ml-2 bg-blue-100 text-blue-800 py-0.5 px-2 rounded-full text-xs">{{ $requests->where('status', 'processed')->count() }}</span>
+
+            <button onclick="filterRequests('processed')" class="py-4 px-1 border-b-2 text-sm font-medium {{ request('status') == 'processed' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500' }}">
+                Diproses
+                <span class="ml-2 bg-blue-100 text-blue-800 px-2 py-0.5 rounded-full text-xs">{{ $requests->where('status','processed')->count() }}</span>
             </button>
-            <button onclick="filterRequests('rejected')" class="tab-filter py-4 px-1 border-b-2 font-medium text-sm {{ request('status') == 'rejected' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
-                <span>Ditolak</span>
-                <span class="ml-2 bg-red-100 text-red-800 py-0.5 px-2 rounded-full text-xs">{{ $requests->where('status', 'rejected')->count() }}</span>
+
+            <button onclick="filterRequests('rejected')" class="py-4 px-1 border-b-2 text-sm font-medium {{ request('status') == 'rejected' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500' }}">
+                Ditolak
+                <span class="ml-2 bg-red-100 text-red-800 px-2 py-0.5 rounded-full text-xs">{{ $requests->where('status','rejected')->count() }}</span>
             </button>
         </nav>
     </div>
 
-    <!-- Search and Stats -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div class="lg:col-span-2">
-            <div class="relative">
-                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <i class="fas fa-search text-gray-400"></i>
-                </div>
-                <input type="text" id="searchInput" class="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" placeholder="Cari permintaan...">
-            </div>
+    <!-- Search -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="md:col-span-2 relative">
+            <input type="text" id="searchInput"
+                   class="w-full border border-gray-300 rounded-lg pl-10 pr-3 py-2"
+                   placeholder="Cari permintaan...">
+            <i class="fas fa-search absolute left-3 top-3 text-gray-400"></i>
         </div>
-        <div class="flex items-center justify-end gap-3">
-            <select id="urgencyFilter" class="px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+
+        <div class="flex gap-3">
+            <select id="urgencyFilter" class="border border-gray-300 rounded-lg px-3 py-2 w-full">
                 <option value="">Semua Urgensi</option>
                 <option value="normal">Normal</option>
                 <option value="urgent">Urgent</option>
                 <option value="emergency">Emergency</option>
             </select>
-            <a href="{{ route('rs.create-request') }}" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center">
-                <i class="fas fa-plus mr-2"></i> Baru
+
+            <a href="{{ route('rs.create-request') }}"
+               class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 whitespace-nowrap">
+                <i class="fas fa-plus mr-1"></i> Baru
             </a>
         </div>
     </div>
 
-    <!-- Requests Table -->
+    <!-- Table -->
     <div class="bg-white rounded-xl shadow overflow-hidden">
         <div class="overflow-x-auto">
-            <table class="min-w-full divide-y divide-gray-200">
-                <thead class="bg-gray-50">
+            <table class="w-full text-sm">
+                <thead class="bg-gray-50 border-b">
                     <tr>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Golongan Darah</th>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Jumlah</th>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Urgensi</th>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tanggal</th>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Aksi</th>
+                        <th class="px-6 py-3 text-left">ID</th>
+                        <th class="px-6 py-3 text-left">Golongan</th>
+                        <th class="px-6 py-3 text-left">Jumlah</th>
+                        <th class="px-6 py-3 text-left">Urgensi</th>
+                        <th class="px-6 py-3 text-left">Status</th>
+                        <th class="px-6 py-3 text-left">Tanggal</th>
+                        <th class="px-6 py-3 text-left">Aksi</th>
                     </tr>
                 </thead>
-                <tbody class="bg-white divide-y divide-gray-200" id="requestsTable">
-                    @foreach($requests as $request)
-                    <tr class="hover:bg-gray-50 request-row" data-status="{{ $request->status }}" data-urgency="{{ $request->urgency }}">
-                        <td class="px-6 py-4 whitespace-nowrap">
-                            <div class="text-sm font-medium text-gray-900">#{{ str_pad($request->id, 6, '0', STR_PAD_LEFT) }}</div>
+
+                <tbody id="requestsTable">
+                    @forelse($requests as $request)
+                    <tr class="border-b hover:bg-gray-50 request-row"
+                        data-urgency="{{ $request->urgency }}">
+
+                        <td class="px-6 py-4">
+                            <div class="font-semibold">
+                                #{{ str_pad($request->id,6,'0',STR_PAD_LEFT) }}
+                            </div>
+
                             @if($request->patient_info)
-                            <div class="text-xs text-gray-500 mt-1 truncate max-w-xs">{{ Str::limit($request->patient_info, 40) }}</div>
+                            <div class="text-xs text-gray-400 italic">
+                                {{ Str::limit($request->patient_info,20) }}
+                            </div>
                             @endif
                         </td>
-                        <td class="px-6 py-4 whitespace-nowrap">
-                            <div class="flex items-center">
-                                <div class="w-8 h-8 rounded-full bg-red-100 flex items-center justify-center">
-                                    <span class="text-red-600 font-bold">{{ $request->blood_type }}</span>
-                                </div>
-                                <div class="ml-3">
-                                    <div class="text-sm font-medium text-gray-900">{{ $request->blood_type }}{{ $request->rhesus == 'positive' ? '+' : '-' }}</div>
-                                    <div class="text-xs text-gray-500">Rhesus {{ $request->rhesus == 'positive' ? 'Positif' : 'Negatif' }}</div>
-                                </div>
+
+                        <td class="px-6 py-4">
+                            <div class="font-semibold text-red-600">
+                                {{ $request->blood_type }}{{ $request->rhesus == 'positive' ? '+' : '-' }}
+                            </div>
+                            <div class="text-xs text-gray-500">
+                                Rhesus {{ $request->rhesus == 'positive' ? 'Positif' : 'Negatif' }}
                             </div>
                         </td>
-                        <td class="px-6 py-4 whitespace-nowrap">
-                            <div class="text-sm font-bold text-gray-900">{{ $request->quantity }}</div>
+
+                        <td class="px-6 py-4">
+                            <div class="font-bold">{{ $request->quantity }}</div>
                             <div class="text-xs text-gray-500">kantong</div>
                         </td>
-                        <td class="px-6 py-4 whitespace-nowrap">
+
+                        <td class="px-6 py-4">
                             @if($request->urgency == 'emergency')
-                            <span class="px-3 py-1 text-xs rounded-full bg-red-100 text-red-800 font-medium">
-                                <i class="fas fa-exclamation-triangle mr-1"></i> Emergency
-                            </span>
+                                <span class="bg-red-100 text-red-700 px-2 py-1 rounded text-xs">Emergency</span>
                             @elseif($request->urgency == 'urgent')
-                            <span class="px-3 py-1 text-xs rounded-full bg-orange-100 text-orange-800 font-medium">
-                                <i class="fas fa-clock mr-1"></i> Urgent
-                            </span>
+                                <span class="bg-orange-100 text-orange-700 px-2 py-1 rounded text-xs">Urgent</span>
                             @else
-                            <span class="px-3 py-1 text-xs rounded-full bg-blue-100 text-blue-800 font-medium">
-                                <i class="fas fa-check mr-1"></i> Normal
-                            </span>
+                                <span class="bg-blue-100 text-blue-700 px-2 py-1 rounded text-xs">Normal</span>
                             @endif
                         </td>
-                        <td class="px-6 py-4 whitespace-nowrap">
-                            @if($request->status == 'approved')
-                            <span class="px-3 py-1 text-xs rounded-full bg-green-100 text-green-800 font-medium">
-                                <i class="fas fa-check mr-1"></i> Disetujui
-                            </span>
-                            @elseif($request->status == 'rejected')
-                            <span class="px-3 py-1 text-xs rounded-full bg-red-100 text-red-800 font-medium">
-                                <i class="fas fa-times mr-1"></i> Ditolak
-                                @if($request->rejection_reason)
-                                <div class="text-xs text-red-600 mt-1" title="{{ $request->rejection_reason }}">
-                                    <i class="fas fa-comment mr-1"></i> {{ Str::limit($request->rejection_reason, 30) }}
-                                </div>
-                                @endif
-                            </span>
-                            @elseif($request->status == 'pending')
-                            <span class="px-3 py-1 text-xs rounded-full bg-yellow-100 text-yellow-800 font-medium">
-                                <i class="fas fa-clock mr-1"></i> Menunggu
-                            </span>
+
+                        <td class="px-6 py-4">
+                            @if($request->status == 'pending')
+                                <span class="bg-yellow-100 text-yellow-700 px-2 py-1 rounded text-xs">Menunggu</span>
+                            @elseif($request->status == 'approved')
+                                <span class="bg-green-100 text-green-700 px-2 py-1 rounded text-xs">Disetujui</span>
                             @elseif($request->status == 'processed')
-                            <span class="px-3 py-1 text-xs rounded-full bg-blue-100 text-blue-800 font-medium">
-                                <i class="fas fa-truck mr-1"></i> Diproses
-                            </span>
-                            @elseif($request->status == 'delivered')
-                            <span class="px-3 py-1 text-xs rounded-full bg-purple-100 text-purple-800 font-medium">
-                                <i class="fas fa-box mr-1"></i> Dikirim
-                            </span>
+                                <span class="bg-blue-100 text-blue-700 px-2 py-1 rounded text-xs">Diproses</span>
+                            @elseif($request->status == 'rejected')
+                                <span class="bg-red-100 text-red-700 px-2 py-1 rounded text-xs">Ditolak</span>
                             @else
-                            <span class="px-3 py-1 text-xs rounded-full bg-gray-100 text-gray-800 font-medium">
-                                <i class="fas fa-check-circle mr-1"></i> Selesai
-                            </span>
+                                <span class="bg-gray-100 text-gray-700 px-2 py-1 rounded text-xs">Selesai</span>
                             @endif
                         </td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+
+                        <td class="px-6 py-4">
                             <div>{{ $request->created_at->format('d/m/Y') }}</div>
-                            <div class="text-xs">{{ $request->created_at->format('H:i') }}</div>
+                            <div class="text-xs text-gray-500">{{ $request->created_at->format('H:i') }}</div>
                         </td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                            <button onclick="viewDetails({{ $request->id }})" class="text-blue-600 hover:text-blue-900 mr-3">
+
+                        <td class="px-6 py-4 whitespace-nowrap">
+
+                            <!-- DETAIL -->
+                            <button onclick="viewDetails(
+                                '{{ str_pad($request->id,6,'0',STR_PAD_LEFT) }}',
+                                '{{ $request->blood_type }}{{ $request->rhesus == 'positive' ? '+' : '-' }}',
+                                '{{ $request->quantity }}',
+                                '{{ ucfirst($request->urgency) }}',
+                                '{{ ucfirst($request->status) }}',
+                                '{{ $request->created_at->format('d/m/Y H:i') }}',
+                                `{{ $request->patient_info }}`
+                            )"
+                            class="text-blue-600 hover:text-blue-800 mr-3">
                                 <i class="fas fa-eye"></i>
                             </button>
+
+                            <!-- CANCEL -->
                             @if($request->status == 'pending')
-                            <button onclick="cancelRequest({{ $request->id }})" class="text-red-600 hover:text-red-900">
+                            <button class="text-red-600 hover:text-red-800">
                                 <i class="fas fa-times"></i>
                             </button>
                             @endif
+
+                            <!-- BAYAR -->
+                            @if($request->status == 'approved')
+                            <a href="{{ route('rs.payment',$request->id) }}"
+                               class="text-green-600 hover:text-green-800 ml-2">
+                                <i class="fas fa-money-bill-wave"></i>
+                            </a>
+                            @endif
+
                         </td>
                     </tr>
-                    @endforeach
-                    
-                    @if($requests->isEmpty())
+                    @empty
                     <tr>
-                        <td colspan="7" class="px-6 py-12 text-center">
-                            <div class="text-gray-500">
-                                <i class="fas fa-inbox fa-3x mb-4 opacity-20"></i>
-                                <p>Belum ada permintaan</p>
-                                <a href="{{ route('rs.create-request') }}" class="mt-4 inline-block px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
-                                    <i class="fas fa-plus mr-2"></i> Buat Permintaan Pertama
-                                </a>
-                            </div>
+                        <td colspan="7" class="text-center py-10 text-gray-500">
+                            Belum ada permintaan darah
                         </td>
                     </tr>
-                    @endif
+                    @endforelse
                 </tbody>
             </table>
         </div>
-        
-        <!-- Pagination -->
-        @if($requests->hasPages())
-        <div class="px-6 py-4 border-t border-gray-200">
-            {{ $requests->links() }}
-        </div>
-        @endif
     </div>
+
 </div>
 
-<!-- Detail Modal -->
-<div id="detailModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden overflow-y-auto h-full w-full z-50">
-    <div class="relative top-20 mx-auto p-5 border w-full max-w-2xl shadow-lg rounded-md bg-white">
-        <div class="flex justify-between items-center mb-6">
-            <h3 class="text-xl font-semibold text-gray-800">Detail Permintaan</h3>
-            <button onclick="closeDetailModal()" class="text-gray-400 hover:text-gray-600">
-                <i class="fas fa-times"></i>
-            </button>
-        </div>
-        
-        <div id="detailContent">
-            <!-- Will be populated by JavaScript -->
-        </div>
-        
-        <div class="mt-6 flex justify-end">
-            <button onclick="closeDetailModal()" class="px-4 py-2 text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50">
-                Tutup
-            </button>
-        </div>
+<!-- MODAL DETAIL -->
+<div id="detailModal"
+class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center">
+
+    <div class="bg-white rounded-xl shadow-xl w-full max-w-lg p-6 relative">
+
+        <button onclick="closeDetail()"
+        class="absolute top-3 right-3 text-gray-500 hover:text-red-500">
+            <i class="fas fa-times text-xl"></i>
+        </button>
+
+        <h2 class="text-xl font-bold mb-4 text-gray-800">
+            Detail Permintaan Darah
+        </h2>
+
+        <div id="detailContent" class="space-y-3 text-sm text-gray-700"></div>
+
     </div>
 </div>
 
 <script>
-    // Filter Functions
-    function filterRequests(status) {
-        if(status === 'all') {
-            window.location.href = '{{ route("rs.requests") }}';
-        } else {
-            window.location.href = '{{ route("rs.requests") }}?status=' + status;
-        }
-    }
+function viewDetails(id,blood,qty,urgency,status,date,info)
+{
+    document.getElementById('detailContent').innerHTML = `
+        <div><b>ID:</b> #${id}</div>
+        <div><b>Golongan:</b> ${blood}</div>
+        <div><b>Jumlah:</b> ${qty} kantong</div>
+        <div><b>Urgensi:</b> ${urgency}</div>
+        <div><b>Status:</b> ${status}</div>
+        <div><b>Tanggal:</b> ${date}</div>
+        <div><b>Info Pasien:</b> ${info ? info : '-'}</div>
+    `;
 
-    // Search Functionality
-    document.getElementById('searchInput').addEventListener('input', function(e) {
-        const searchTerm = e.target.value.toLowerCase();
-        const rows = document.querySelectorAll('.request-row');
-        
-        rows.forEach(row => {
-            const text = row.textContent.toLowerCase();
-            row.style.display = text.includes(searchTerm) ? '' : 'none';
-        });
-    });
+    document.getElementById('detailModal').classList.remove('hidden');
+}
 
-    // Urgency Filter
-    document.getElementById('urgencyFilter').addEventListener('change', function(e) {
-        const urgency = e.target.value;
-        const rows = document.querySelectorAll('.request-row');
-        
-        rows.forEach(row => {
-            const rowUrgency = row.getAttribute('data-urgency');
-            if(!urgency || rowUrgency === urgency) {
-                row.style.display = '';
-            } else {
-                row.style.display = 'none';
-            }
-        });
-    });
+function closeDetail()
+{
+    document.getElementById('detailModal').classList.add('hidden');
+}
 
-    // View Details
-    function viewDetails(requestId) {
-        const detailHTML = `
-            <div class="space-y-4">
-                <div class="bg-blue-50 rounded-lg p-4">
-                    <div class="flex items-center">
-                        <div class="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center mr-4">
-                            <span class="text-red-600 font-bold text-xl">A</span>
-                        </div>
-                        <div>
-                            <div class="font-bold text-lg">Golongan A+</div>
-                            <div class="text-gray-600">5 kantong • Permintaan #000123</div>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="grid grid-cols-2 gap-4">
-                    <div class="bg-gray-50 p-3 rounded-lg">
-                        <div class="text-sm text-gray-600">Status</div>
-                        <div class="font-medium text-green-600">Disetujui</div>
-                    </div>
-                    <div class="bg-gray-50 p-3 rounded-lg">
-                        <div class="text-sm text-gray-600">Urgensi</div>
-                        <div class="font-medium">Normal</div>
-                    </div>
-                    <div class="bg-gray-50 p-3 rounded-lg">
-                        <div class="text-sm text-gray-600">Tanggal Pengajuan</div>
-                        <div class="font-medium">15/03/2024 14:30</div>
-                    </div>
-                    <div class="bg-gray-50 p-3 rounded-lg">
-                        <div class="text-sm text-gray-600">Disetujui Pada</div>
-                        <div class="font-medium">15/03/2024 15:15</div>
-                    </div>
-                </div>
-                
-                <div class="border-t pt-4">
-                    <div class="text-sm font-medium text-gray-700 mb-2">Informasi Pasien</div>
-                    <div class="text-gray-600">Pasien operasi jantung, usia 45 tahun</div>
-                </div>
-                
-                <div class="border-t pt-4">
-                    <div class="text-sm font-medium text-gray-700 mb-2">Catatan PMI</div>
-                    <div class="text-gray-600">Permintaan disetujui dan sedang dipersiapkan untuk distribusi.</div>
-                </div>
-            </div>
-        `;
-        
-        document.getElementById('detailContent').innerHTML = detailHTML;
-        document.getElementById('detailModal').classList.remove('hidden');
+function filterRequests(status)
+{
+    if(status === 'all'){
+        window.location='{{ route("rs.requests") }}';
+    }else{
+        window.location='{{ route("rs.requests") }}?status='+status;
     }
-    
-    function closeDetailModal() {
-        document.getElementById('detailModal').classList.add('hidden');
-    }
-    
-    function cancelRequest(requestId) {
-        if(confirm('Apakah Anda yakin ingin membatalkan permintaan ini?')) {
-            fetch(`/rs/requests/${requestId}/cancel`, {
-                method: 'POST',
-                headers: {
-                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                    'Content-Type': 'application/json'
-                }
-            }).then(response => {
-                if(response.ok) {
-                    location.reload();
-                }
-            });
-        }
-    }
-
-    // Close modal when clicking outside
-    window.onclick = function(event) {
-        const modal = document.getElementById('detailModal');
-        if(event.target == modal) {
-            closeDetailModal();
-        }
-    }
+}
 </script>
+
 @endsection
